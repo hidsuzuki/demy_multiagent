@@ -49,6 +49,29 @@ def test_add_空文字はエラーになる() -> None:
         todos.add("   ")
 
 
+def test_add_カテゴリを省略するとその他になる() -> None:
+    """カテゴリを省略すると「その他」になる。"""
+    todos = TodoList()
+    todo = todos.add("タスク")
+
+    assert todo.category == "その他"
+
+
+def test_add_カテゴリを指定できる() -> None:
+    """カテゴリを指定するとその値が反映される。"""
+    todos = TodoList()
+    todo = todos.add("会議の準備", category="仕事")
+
+    assert todo.category == "仕事"
+
+
+def test_add_不正なカテゴリはエラーになる() -> None:
+    """未定義のカテゴリを指定するとValueErrorになる。"""
+    todos = TodoList()
+    with pytest.raises(ValueError):
+        todos.add("タスク", category="趣味")
+
+
 def test_list_追加順で取得できる() -> None:
     """listは追加した順序でタスクを返す。"""
     todos = TodoList()
@@ -104,5 +127,15 @@ def test_display_完了状態がマークで表示される() -> None:
     todos.add("完了タスク")
     todos.complete(2)
 
-    expected = "1. [ ] 未完了タスク\n2. [x] 完了タスク"
+    expected = "1. [ ] 未完了タスク [その他]\n2. [x] 完了タスク [その他]"
+    assert todos.display() == expected
+
+
+def test_display_カテゴリが表示される() -> None:
+    """displayの出力にカテゴリが含まれる。"""
+    todos = TodoList()
+    todos.add("会議の準備", category="仕事")
+    todos.add("買い物に行く", category="プライベート")
+
+    expected = "1. [ ] 会議の準備 [仕事]\n2. [ ] 買い物に行く [プライベート]"
     assert todos.display() == expected
